@@ -25,7 +25,7 @@ CINCLUDES=-I.
 FINCLUDES=$(FMFLAG)$(LIBDIR) $(FMFLAG). $(FIFLAG).
 
 
-src: spde sfile
+src: spde sfile skrylov
 ssingle:
 	$(MAKE) bsrc ARITH=s
 sdouble:
@@ -40,11 +40,15 @@ spde:
 	cd pdegen && $(MAKE) src
 sfile:
 	cd fileread && $(MAKE) src
+skrylov:
+	cd krylov && $(MAKE) src
 
 pdeclean:
 	cd pdegen && $(MAKE) clean
 fileclean:
 	cd fileread && $(MAKE) clean
+krylovclean:
+	cd krylov && $(MAKE) clean
 
 
 
@@ -69,13 +73,14 @@ cpy:
 	($(TOP)/cpy.sh $(TOP) $(TARGET)/samples/advanced *.f90 *.F90)
 	cd fileread && $(MAKE) cpy
 	cd pdegen && $(MAKE) cpy	
+	cd krylov && $(MAKE) cpy
 
 $(FSRC1): amg_$(ARITH)%.f90 : X%.p90
 	sed -f ../$(ARITH).sed $< >$@
 $(FSRC2): amg_$(ARITH)%.F90 : X%.P90 
 	sed -f ../$(ARITH).sed $< >$@
 
-clean: pdeclean fileclean
+clean: pdeclean fileclean krylovclean
 	/bin/rm -f *.f90 *.F90 *.o
 
 

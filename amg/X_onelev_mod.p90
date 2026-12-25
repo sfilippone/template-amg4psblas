@@ -146,7 +146,11 @@ module amg_@X@_onelev_mod
     @TYPE@(@FKIND@), allocatable  :: tx(:), ty(:), x2l(:), y2l(:)
     type(psb_@X@_vect_type)  :: vtx, vty, vx2l, vy2l
     type(psb_@X@_vect_type), allocatable :: wv(:)
+    ! Block right-hand side, correction, residual, transfer and smoother work.
+    ! Only a whole-multivector application allocates this array.
+    type(psb_@X@_multivect_type), allocatable :: mv(:)
   contains
+    procedure, pass(wk) :: free_block => @X@_wrk_free_block
     procedure, pass(wk) :: alloc      => @X@_wrk_alloc
     procedure, pass(wk) :: free       => @X@_wrk_free
     procedure, pass(wk) :: clone      => @X@_wrk_clone
@@ -154,7 +158,7 @@ module amg_@X@_onelev_mod
     procedure, pass(wk) :: cnv        => @X@_wrk_cnv
     procedure, pass(wk) :: sizeof     => @X@_wrk_sizeof
   end type amg_@X@mlprec_wrk_type
-  private :: @X@_wrk_alloc, @X@_wrk_free, &
+  private :: @X@_wrk_free_block, @X@_wrk_alloc, @X@_wrk_free, &
        & @X@_wrk_clone, @X@_wrk_move_alloc, @X@_wrk_cnv, @X@_wrk_sizeof
 
   !
@@ -239,9 +243,11 @@ module amg_@X@_onelev_mod
     procedure, pass(lv) :: map_rstr_a => amg_@X@_base_onelev_map_rstr_a
     procedure, pass(lv) :: map_prol_a => amg_@X@_base_onelev_map_prol_a
     procedure, pass(lv) :: map_rstr_v => amg_@X@_base_onelev_map_rstr_v
+    procedure, pass(lv) :: map_rstr_mv => amg_@X@_base_onelev_map_rstr_mv
     procedure, pass(lv) :: map_prol_v => amg_@X@_base_onelev_map_prol_v
-    generic, public     :: map_rstr => map_rstr_a, map_rstr_v
-    generic, public     :: map_prol => map_prol_a, map_prol_v
+    procedure, pass(lv) :: map_prol_mv => amg_@X@_base_onelev_map_prol_mv
+    generic, public     :: map_rstr => map_rstr_a, map_rstr_v, map_rstr_mv
+    generic, public     :: map_prol => map_prol_a, map_prol_v, map_prol_mv
   end type amg_@X@_onelev_type
 
   type amg_@X@_onelev_node
@@ -439,6 +445,16 @@ module amg_@X@_onelev_mod
       @TYPE@(@FKIND@), optional          :: work(:)
       type(psb_@X@_vect_type), optional, target, intent(inout)  :: vtx,vty
     end subroutine amg_@X@_base_onelev_map_rstr_v
+    module subroutine amg_@X@_base_onelev_map_rstr_mv(lv,alpha,vect_u,beta,vect_v,info,&
+         & work,vtx,vty)
+      implicit none
+      class(amg_@X@_onelev_type), target, intent(inout) :: lv
+      @TYPE@(@FKIND@), intent(in)           :: alpha, beta
+      type(psb_@X@_multivect_type), intent(inout) :: vect_u, vect_v
+      integer(psb_ipk_), intent(out)       :: info
+      @TYPE@(@FKIND@), optional          :: work(:)
+      type(psb_@X@_multivect_type), optional, target, intent(inout)  :: vtx,vty
+    end subroutine amg_@X@_base_onelev_map_rstr_mv
   end interface
 
   interface
@@ -462,6 +478,16 @@ module amg_@X@_onelev_mod
       @TYPE@(@FKIND@), optional          :: work(:)
       type(psb_@X@_vect_type), optional, target, intent(inout)  :: vtx,vty
     end subroutine amg_@X@_base_onelev_map_prol_v
+    module subroutine amg_@X@_base_onelev_map_prol_mv(lv,alpha,vect_v,beta,vect_u,info,&
+         & work,vtx,vty)
+      implicit none
+      class(amg_@X@_onelev_type), target, intent(inout) :: lv
+      @TYPE@(@FKIND@), intent(in)           :: alpha, beta
+      type(psb_@X@_multivect_type), intent(inout) :: vect_u, vect_v
+      integer(psb_ipk_), intent(out)       :: info
+      @TYPE@(@FKIND@), optional          :: work(:)
+      type(psb_@X@_multivect_type), optional, target, intent(inout)  :: vtx,vty
+    end subroutine amg_@X@_base_onelev_map_prol_mv
   end interface
 
   interface 
@@ -518,6 +544,13 @@ module amg_@X@_onelev_mod
       class(amg_@X@mlprec_wrk_type), target, intent(inout) :: wk
       integer(psb_ipk_), intent(out)                    :: info
     end subroutine @X@_wrk_free
+
+    module  subroutine @X@_wrk_free_block(wk,info)
+      Implicit None
+      ! Arguments
+      class(amg_@X@mlprec_wrk_type), target, intent(inout) :: wk
+      integer(psb_ipk_), intent(out)                    :: info
+    end subroutine @X@_wrk_free_block
   end interface
 
   interface 

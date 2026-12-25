@@ -129,6 +129,21 @@ module amg_@X@_inner_mod
       @TYPE@(@FKIND@), target                    :: work(:)
       integer(psb_ipk_), intent(out)            :: info
     end subroutine amg_@X@mlprec_aply_mvect_col
+
+    subroutine amg_@X@mlprec_aply_mvect(alpha, p, x, beta, y, desc_data, trans, work, info)
+      import :: psb_@X@spmat_type, psb_desc_type, @FKIND@, psb_ipk_, &
+                & psb_@X@_vect_type, psb_@X@_multivect_type
+      import :: amg_@X@prec_type
+      implicit none
+      @TYPE@(@FKIND@), intent(in)                :: alpha, beta
+      type(amg_@X@prec_type), intent(inout)       :: p
+      type(psb_@X@_multivect_type), intent(inout) :: x
+      type(psb_@X@_multivect_type), intent(inout) :: y
+      type(psb_desc_type), intent(in)           :: desc_data
+      character, intent(in)                     :: trans
+      @TYPE@(@FKIND@), target                    :: work(:)
+      integer(psb_ipk_), intent(out)            :: info
+    end subroutine amg_@X@mlprec_aply_mvect
   end interface amg_mlprec_aply
  
   interface amg_map_to_tprol
